@@ -29,13 +29,18 @@ spec:
     {{- end }}
   behavior:
     scaleUp:
-      stabilizationWindowSeconds: 60
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
       policies:
         - type: Pods
-          value: 2
-          periodSeconds: 60
+          value: 6
+          periodSeconds: 30
+        - type: Percent
+          value: 100
+          periodSeconds: 30
     scaleDown:
       stabilizationWindowSeconds: 300
+      selectPolicy: Min
       policies:
         - type: Pods
           value: 1
