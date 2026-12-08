@@ -80,8 +80,9 @@ jobs:
           helm template t "$CHART" "${base[@]}" --set livenessProbe.type=httpGet | grep -q 'path: /status'
           # TTS must not get the STT-only DECODER_MAX_COUNT
           ! helm template t "$CHART" -f "$CHART/examples/tts-hi.yaml" "${base[@]}" | grep -q DECODER_MAX_COUNT
-          # HPA defaults: fast scaleUp (0s, Max, +6 pods / +100% per 30s) and conservative scaleDown (300s, Min)
+          # HPA defaults: 60% CPU target, fast scaleUp (0s, Max, +6 pods / +100% per 30s) and conservative scaleDown (300s, Min)
           hpa=$(helm template t "$CHART" -f "$CHART/examples/stt-hi.yaml" "${base[@]}" -s templates/hpa.yaml)
+          grep -q 'averageUtilization: 60' <<<"$hpa"
           grep -q 'stabilizationWindowSeconds: 0' <<<"$hpa"
           grep -q 'selectPolicy: Max' <<<"$hpa"
           grep -q 'value: 6' <<<"$hpa"

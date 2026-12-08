@@ -6,7 +6,7 @@ The containers run in **connected mode**: audio and text are processed inside yo
 
 - **Chart repo**: `https://osshaikh.github.io/speechcontainer/`
 - **Source**: `https://github.com/Osshaikh/speechcontainer`
-- **Chart version**: 1.5.2
+- **Chart version**: 1.5.3
 - **Images**: STT 5.4.0 (en-US, hi-IN; versions differ per locale, for example ta-IN is on 5.3.0) / TTS 4.9.0 (en-US AvaNeural, hi-IN SwaraNeural, ta-IN PallaviNeural)
 - **Requires**: Kubernetes ≥ 1.30, Helm ≥ 3.10 (Helm 4 supported), Azure CLI
 
@@ -175,7 +175,7 @@ Set these once, in the shell you deploy from; every command below uses them:
 ```bash
 NS=speech                          # namespace for the releases and the Gateway
 HOST=speech.contoso.com            # your hostname; must match the certificate
-CHART_VERSION=1.5.2
+CHART_VERSION=1.5.3
 SPEECH_NAME=your-speech-resource   # Azure AI Speech resource (Prerequisites §2)
 SPEECH_RG=your-resource-group
 
@@ -555,7 +555,7 @@ For another language, change only the release name, `image.tag` and `gatewayApi.
 | `--set gatewayApi.path=...` | **Required** with a route. `/stt/<locale>` or `/tts/<locale>`; clients call `http(s)://$HOST/<path>/...` |
 | `--set nodePoolKey=... --set nodePool=...` | Only if your non-Hindi pools use other labels, e.g. `--set nodePoolKey=agentpool --set nodePool=nonhindistt` (STT) / `nonhinditts` (TTS) |
 
-**Tags already verified on MCR** (as of chart 1.5.2):
+**Tags already verified on MCR** (as of chart 1.5.3):
 
 | Language | STT `image.tag` | STT `gatewayApi.path` | TTS `image.tag` (voice) | TTS `gatewayApi.path` | SSML voice name |
 |---|---|---|---|---|---|
@@ -603,7 +603,7 @@ Every language and voice available as a Speech container is listed on **Microsof
 
 Use the plain `amd64` tags. Skip tags ending in `-preview`, and variants such as `-ubuntu`, unless you need them.
 
-> ⚠️ **STT versions differ per locale.** Microsoft updates STT locales independently. As of chart 1.5.2:
+> ⚠️ **STT versions differ per locale.** Microsoft updates STT locales independently. As of chart 1.5.3:
 >
 > | STT version | Locales |
 > |---|---|
@@ -735,7 +735,7 @@ NGINX Ingress values (`ingress.*`) are in [Appendix B](#nginx-ingress).
 | `autoscaling.enabled` | `true` | |
 | `autoscaling.minReplicas` | `2` | |
 | `autoscaling.maxReplicas` | `6` | Keep within what the pool can schedule (max nodes × pods per node). Higher values only create `Pending` pods |
-| `autoscaling.targetCPUUtilizationPercentage` | `75` | CPU is a proxy for STT session load; see [Production operations](#production-operations) |
+| `autoscaling.targetCPUUtilizationPercentage` | `60` | CPU is a proxy for STT session load; see [Production operations](#production-operations) |
 
 ### Security
 | Key | Default | Notes |
@@ -764,7 +764,7 @@ NGINX Ingress values (`ingress.*`) are in [Appendix B](#nginx-ingress).
 
 **Disruption budget.** Each release with 2 or more replicas gets a PodDisruptionBudget (`minAvailable: 1`), so node drains and AKS upgrades evict one replica at a time.
 
-**Autoscaling.** The HPA scales on CPU (75 %) with fast scale-up (`stabilizationWindowSeconds: 0`, `selectPolicy: Max`, up to `+6` pods or `+100%` every `30 s`) and slow scale-down (`stabilizationWindowSeconds: 300`, `selectPolicy: Min`, `1` pod every `120 s`) to absorb call bursts without thrashing. CPU tracks STT load reasonably, but the real STT limit is the decoder count per pod (`DECODER_MAX_COUNT`): once every decoder is busy, extra sessions wait for a free one and latency rises, even if CPU stays below the target. Size `minReplicas` for normal peak sessions (`sessions ÷ decoders per pod`) and keep `maxReplicas` within what the pool can schedule (max nodes × pods per node) and within your regional vCPU quota. For session-based scaling, use custom metrics with KEDA or the Prometheus adapter.
+**Autoscaling.** The HPA scales on CPU (60 %) with fast scale-up (`stabilizationWindowSeconds: 0`, `selectPolicy: Max`, up to `+6` pods or `+100%` every `30 s`) and slow scale-down (`stabilizationWindowSeconds: 300`, `selectPolicy: Min`, `1` pod every `120 s`) to absorb call bursts without thrashing. CPU tracks STT load reasonably, but the real STT limit is the decoder count per pod (`DECODER_MAX_COUNT`): once every decoder is busy, extra sessions wait for a free one and latency rises, even if CPU stays below the target. Size `minReplicas` for normal peak sessions (`sessions ÷ decoders per pod`) and keep `maxReplicas` within what the pool can schedule (max nodes × pods per node) and within your regional vCPU quota. For session-based scaling, use custom metrics with KEDA or the Prometheus adapter.
 
 **TTS warm-up.** A TTS pod reports ready before its first synthesis, and that first request is slow (we measured ~11 s, against ~1.5 s for later requests). After a scale-out or rollout, send one short SSML request to each new pod before it takes live traffic: see [Step 7](#step-7-warm-up-the-tts-pods).
 
@@ -943,7 +943,7 @@ tts-bn 4.9.0-amd64-bn-in-tanishaaneural tts-other /tts/bn-IN
 EOF
 ```
 
-`${rel%%-*}-other.yaml` picks `stt-other.yaml` or `tts-other.yaml` as the base. Tags verified on MCR for chart 1.5.2; check new ones with the [tag lookup helper](#tag-lookup-helper). Size the pools first (see the capacity note in [Adding more languages](#adding-more-languages)).
+`${rel%%-*}-other.yaml` picks `stt-other.yaml` or `tts-other.yaml` as the base. Tags verified on MCR for chart 1.5.3; check new ones with the [tag lookup helper](#tag-lookup-helper). Size the pools first (see the capacity note in [Adding more languages](#adding-more-languages)).
 
 ---
 

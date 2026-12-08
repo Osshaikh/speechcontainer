@@ -50,7 +50,7 @@ autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 6
-  targetCPUUtilizationPercentage: 75
+  targetCPUUtilizationPercentage: 60
 
 # Dedicated pools usually have no room for an extra surge pod, so replace one
 # pod at a time instead (one replica fewer during the rollout). With spare

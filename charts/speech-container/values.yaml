@@ -130,7 +130,7 @@ autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 6
-  targetCPUUtilizationPercentage: 75
+  targetCPUUtilizationPercentage: 60
   # Optional memory target — uncomment if you want to scale on memory too
   # targetMemoryUtilizationPercentage: 80
 

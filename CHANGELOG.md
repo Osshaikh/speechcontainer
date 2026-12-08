@@ -5,6 +5,12 @@ All notable changes to the `speech-container` Helm chart are documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.3] - 2026-12-08
+
+### Changed
+- **HPA CPU target lowered to `60%`** (was `75%`) in `values.yaml` and all four example files (`stt-hi.yaml`, `stt-other.yaml`, `tts-hi.yaml`, `tts-other.yaml`) so scale-up triggers earlier before STT decoders or TTS CPU saturate during model-load time.
+- Chart README, root README, overlay examples, and CI lint checks updated for `1.5.3`.
+
 ## [1.5.2] - 2026-12-08
 
 ### Changed
